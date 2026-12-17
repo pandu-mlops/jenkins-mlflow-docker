@@ -9,54 +9,23 @@ pipeline {
 
     stages {
 
-        stage('Check Docker') {
+        stage('Check Docker Version') {
             steps {
-                bat '''
-                    set PATH=%DOCKER_PATH%;%PATH%
-                    set DOCKER_CONFIG=%DOCKER_CONFIG%
-
-                    docker --context desktop-linux --version
-                    docker --context desktop-linux ps
-                '''
+                bat 'set PATH=%DOCKER_PATH%;%PATH% && docker --version'
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Check Docker Context') {
             steps {
-                bat '''
-                    set PATH=%DOCKER_PATH%;%PATH%
-                    set DOCKER_CONFIG=%DOCKER_CONFIG%
+                bat 'set DOCKER_CONFIG=%DOCKER_CONFIG% && set PATH=%DOCKER_PATH%;%PATH% && docker context ls'
+            }
+        }
 
-                    docker --context desktop-linux build -t heartdisease-model .
-                    bat 'docker run -d --name model heartdisease-model'
-                '''
+        stage('Check Docker Containers') {
+            steps {
+                bat 'set DOCKER_CONFIG=%DOCKER_CONFIG% && set PATH=%DOCKER_PATH%;%PATH% && docker --context desktop-linux ps'
             }
         }
     }
 }
 
-        stage('Preprocessing Stage') {
-            steps {
-                bat 'docker container exec model python3 preprocessing.py'
-            }
-        }
-        stage('Training Stage') {
-            steps {
-                bat 'docker container exec model python3 train.py'
-            }
-        }
-        stage('Manual Approval for Model Registration') {
-            steps {
-                script {
-                    input message: "Model training completed. Please register your ML model and approve to proceed to testing."
-                }
-            }
-        }
-        stage('Test Stage') {
-            steps {
-                bat 'docker container exec model python3 test.py'
-                bat 'docker rm -f model'
-            }
-        }
-    }
-}
