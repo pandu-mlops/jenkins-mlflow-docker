@@ -2,30 +2,32 @@
 pipeline {
     agent any
 
-    environment {
-        DOCKER_PATH = 'C:\\Users\\abcde\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin'
-        DOCKER_CONFIG = 'C:\\Users\\abcde\\.docker'
-    }
-
     stages {
 
-        stage('Check Docker Version') {
+        stage('Docker Version') {
             steps {
-                bat 'set PATH=%DOCKER_PATH%;%PATH% && docker --version'
+                bat 'docker --version'
             }
         }
 
-        stage('Check Docker Context') {
+        stage('Configure Docker') {
             steps {
-                bat 'set DOCKER_CONFIG=%DOCKER_CONFIG% && set PATH=%DOCKER_PATH%;%PATH% && docker context ls'
+                bat '''
+                    set "DOCKER_CONFIG=C:\\Users\\abcde\\.docker"
+                    set "PATH=C:\\Users\\abcde\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;%PATH%"
+                    docker context ls
+                '''
             }
         }
 
-        stage('Check Docker Containers') {
+        stage('Check Docker Connection') {
             steps {
-                bat 'set DOCKER_CONFIG=%DOCKER_CONFIG% && set PATH=%DOCKER_PATH%;%PATH% && docker --context desktop-linux ps'
+                bat '''
+                    set "DOCKER_CONFIG=C:\\Users\\abcde\\.docker"
+                    set "PATH=C:\\Users\\abcde\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;%PATH%"
+                    docker --context desktop-linux ps
+                '''
             }
         }
     }
 }
-
