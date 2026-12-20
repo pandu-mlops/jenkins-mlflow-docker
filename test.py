@@ -9,19 +9,19 @@ model = mlflow.pyfunc.load_model(model_uri)
 # Define a sample input (e.g., from your test dataset)
 # Ensure the input format is the same as what your model expects
 sample_input = pd.DataFrame({
-    "age": [57],
+    "age": [77],
     "sex": [1],
     "cp": [0],
-    "trestbps": [110],
-    "chol": [201],
-    "fbs": [0],
-    "restecg": [1],
-    "thalach": [126],
+    "trestbps": [1110],
+    "chol": [701],
+    "fbs": [10],
+    "restecg": [12],
+    "thalach": [826],
     "exang": [1],
-    "oldpeak": [1.5],
+    "oldpeak": [3.5],
     "slope": [1],
     "ca": [0],
-    "thal": [1]
+    "thal": [3]
 })
 
 # Make a prediction using the loaded model
